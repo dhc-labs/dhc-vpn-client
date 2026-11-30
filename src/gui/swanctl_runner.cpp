@@ -46,10 +46,19 @@ SwanctlRunner::SwanctlRunner(QObject *parent)
 
     if (!m_swanctl.isEmpty()) {
         const QString etcDir = locateCharonEtc(m_swanctl);
-        m_swanctlDir = etcDir + "/swanctl";
         QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-        env.insert("STRONGSWAN_CONF", etcDir + "/strongswan.conf");
-        env.insert("SWANCTL_DIR",     m_swanctlDir);
+        m_swanctlDir = env.value("SWANCTL_DIR");
+        if (m_swanctlDir.isEmpty()) {
+            const QString programData = env.value("ProgramData");
+            m_swanctlDir = programData.isEmpty()
+                ? etcDir + "/swanctl"
+                : QDir(programData).filePath("dhc-vpn/swanctl");
+        }
+        m_swanctlDir = QDir::cleanPath(m_swanctlDir);
+        if (env.value("STRONGSWAN_CONF").isEmpty()) {
+            env.insert("STRONGSWAN_CONF", etcDir + "/strongswan.conf");
+        }
+        env.insert("SWANCTL_DIR", m_swanctlDir);
         m_proc.setProcessEnvironment(env);
     }
 
