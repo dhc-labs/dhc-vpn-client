@@ -72,6 +72,12 @@ jobs:
       - name: Build charon-svc
         run: ./scripts/build-charon.sh
 
+      - name: Restore OpenSSL for GUI build
+        run: |
+          pacman -S --noconfirm mingw-w64-x86_64-openssl
+          openssl version
+          cmake --version
+
       - name: CMake configure (GUI + spike tools)
         run: cmake -S . -B build -G "MinGW Makefiles"
 
