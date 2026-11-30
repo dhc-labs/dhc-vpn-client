@@ -54,6 +54,9 @@
         <Directory Id="SbinDir" Name="sbin"/>
         <Directory Id="EtcDir"  Name="etc"/>
         <Directory Id="GuiDir"  Name="gui"/>
+        <Directory Id="LibDir"  Name="lib">
+          <Directory Id="OpenSslModulesDir" Name="ossl-modules"/>
+        </Directory>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="CommonAppDataFolder">
@@ -81,6 +84,9 @@
       <Files Include="$(var.BulkDir)\sbin\**" Directory="SbinDir"/>
       <Files Include="$(var.BulkDir)\etc\**"  Directory="EtcDir"/>
       <Files Include="$(var.BulkDir)\gui\**"  Directory="GuiDir"/>
+      <Component Id="OpenSslLegacyProvider" Directory="OpenSslModulesDir">
+        <File Source="$(var.StagingDir)\lib\ossl-modules\legacy.dll"/>
+      </Component>
 
       <!--
         charon-svc.exe + Windows Service registration + IKE firewall

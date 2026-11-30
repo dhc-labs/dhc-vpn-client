@@ -91,6 +91,14 @@ foreach ($sub in 'bin','sbin','etc','gui') {
     Copy-Item -Recurse -Force (Join-Path $src $sub) $dst
 }
 
+# Older ZIPs can omit the OpenSSL provider.
+$provider = Join-Path $src 'lib\ossl-modules\legacy.dll'
+if (Test-Path -LiteralPath $provider -PathType Leaf) {
+    $providerDir = Join-Path $InstallDir 'lib\ossl-modules'
+    New-Item -ItemType Directory -Path $providerDir -Force | Out-Null
+    Copy-Item -LiteralPath $provider -Destination $providerDir -Force
+}
+
 # ---- lay out ProgramData (idempotent: never clobber user data) ---------
 
 Write-Host "Preparing data directory..."
