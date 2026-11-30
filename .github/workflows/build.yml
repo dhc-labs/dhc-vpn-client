@@ -78,8 +78,24 @@ jobs:
           openssl version
           cmake --version
 
+      - name: Verify MinGW build tools
+        run: |
+          echo "$PATH"
+          pacman -Q mingw-w64-x86_64-make || true
+          ls -l /mingw64/bin/mingw32-make.exe
+          ls -l /mingw64/bin/gcc.exe
+          ls -l /mingw64/bin/g++.exe
+          /mingw64/bin/mingw32-make.exe --version
+          /mingw64/bin/gcc.exe --version
+          /mingw64/bin/g++.exe --version
+          cmake --version
+
       - name: CMake configure (GUI + spike tools)
-        run: cmake -S . -B build -G "MinGW Makefiles"
+        run: |
+          cmake -S . -B build -G "MinGW Makefiles" \
+            -DCMAKE_MAKE_PROGRAM="$(cygpath -m /mingw64/bin/mingw32-make.exe)" \
+            -DCMAKE_C_COMPILER="$(cygpath -m /mingw64/bin/gcc.exe)" \
+            -DCMAKE_CXX_COMPILER="$(cygpath -m /mingw64/bin/g++.exe)"
 
       - name: CMake build
         run: cmake --build build --parallel
