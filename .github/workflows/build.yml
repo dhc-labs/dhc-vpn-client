@@ -45,6 +45,12 @@ jobs:
             gettext-devel
             unzip
 
+      - name: Pin OpenSSL 3.6.5
+        run: |
+          pacman -U --noconfirm https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-openssl-3.6.5-1-any.pkg.tar.zst
+          pacman -Q mingw-w64-x86_64-openssl
+          openssl version
+
       - name: Cache third_party (strongSwan source + Wintun + WinDivert)
         id: cache-deps
         uses: actions/cache@v4
