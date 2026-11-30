@@ -44,6 +44,7 @@ jobs:
             gperf
             gettext-devel
             unzip
+            curl
 
       - name: Pin OpenSSL 3.6.5
         run: |
@@ -60,7 +61,7 @@ jobs:
 
       - name: Fetch external dependencies
         if: steps.cache-deps.outputs.cache-hit != 'true'
-        run: ./scripts/fetch-deps.sh
+        run: bash -x ./scripts/fetch-deps.sh
 
       - name: Build charon-svc
         run: ./scripts/build-charon.sh
