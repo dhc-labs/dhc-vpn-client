@@ -61,7 +61,13 @@ jobs:
 
       - name: Fetch external dependencies
         if: steps.cache-deps.outputs.cache-hit != 'true'
-        run: bash -x ./scripts/fetch-deps.sh
+        run: |
+          type -a curl
+          /mingw64/bin/curl.exe --version || true
+          /usr/bin/curl.exe --version
+          export PATH="/usr/bin:$PATH"
+          hash -r
+          bash -x ./scripts/fetch-deps.sh
 
       - name: Build charon-svc
         run: ./scripts/build-charon.sh
