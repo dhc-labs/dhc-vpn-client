@@ -23,6 +23,13 @@ fi
 
 cd "$src"
 
+if [[ -n "${DHC_OPENSSL_ROOT:-}" ]]; then
+    openssl_root=$(cygpath -am "$DHC_OPENSSL_ROOT")
+    CPPFLAGS="-I$openssl_root/include ${CPPFLAGS:-}"
+    LDFLAGS="-L$openssl_root/lib ${LDFLAGS:-}"
+    export CPPFLAGS LDFLAGS
+fi
+
 # -----------------------------------------------------------------------------
 # Mount our out-of-tree kernel-wintun plugin into the strongSwan source tree.
 # Idempotent: source files via copy_if_different, configure.ac/Makefile.am
@@ -181,6 +188,15 @@ prefix="$repo_root/build/charon-install"
 echo "==> consolidate DLLs into bin/ and sbin/"
 cp -u "$prefix/lib/bin/"*.dll "$prefix/bin/" 2>/dev/null || true
 cp -u "$prefix/lib/bin/"*.dll "$prefix/sbin/" 2>/dev/null || true
+
+# Keep libcrypto and the legacy provider from the same package in both
+# backend executable directories before resolving further dependencies.
+crypto_root="${openssl_root:-/mingw64}"
+for dir in bin sbin; do
+    cp -f "$crypto_root/bin/libcrypto-3-x64.dll" "$prefix/$dir/"
+done
+mkdir -p "$prefix/lib/ossl-modules"
+cp -f "$crypto_root/lib/ossl-modules/legacy.dll" "$prefix/lib/ossl-modules/"
 
 # Deploy transitive MinGW runtime DLLs alongside the exes
 echo "==> deploy MinGW runtime DLLs"

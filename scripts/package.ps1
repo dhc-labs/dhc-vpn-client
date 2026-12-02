@@ -63,6 +63,7 @@ $srcBin = Join-Path $RepoRoot 'build\charon-install\bin'
 $srcSbin= Join-Path $RepoRoot 'build\charon-install\sbin'
 $srcEtc = Join-Path $RepoRoot 'build\charon-install\etc'
 $srcGui = Join-Path $RepoRoot 'build\src\gui'
+$provider = Join-Path $RepoRoot 'build\charon-install\lib\ossl-modules\legacy.dll'
 
 foreach ($p in $srcBin, $srcSbin, $srcEtc, $srcGui) {
     if (-not (Test-Path $p)) {
@@ -76,6 +77,11 @@ if (-not (Test-Path (Join-Path $srcGui  'dhc-vpn.exe')))   { throw 'dhc-vpn.exe 
 if (-not (Test-Path (Join-Path $srcBin  'wintun.dll')))     { throw 'wintun.dll missing in bin/ -- check build-charon.sh.' }
 if (-not (Test-Path (Join-Path $srcBin  'WinDivert64.sys'))){ throw 'WinDivert64.sys missing in bin/ -- check build-charon.sh.' }
 
+if (-not (Test-Path -LiteralPath $provider -PathType Leaf)) { throw 'OpenSSL legacy provider missing -- rebuild charon.' }
+$binCrypto = Get-FileHash -LiteralPath (Join-Path $srcBin 'libcrypto-3-x64.dll')
+$sbinCrypto = Get-FileHash -LiteralPath (Join-Path $srcSbin 'libcrypto-3-x64.dll')
+if ($binCrypto.Hash -ne $sbinCrypto.Hash) { throw 'Backend OpenSSL DLLs differ -- rebuild charon.' }
+
 # ---- staging -----------------------------------------------------------
 
 if (Test-Path $staging) { Remove-Item -Recurse -Force $staging }
@@ -86,6 +92,10 @@ Copy-Item -Recurse -Force $srcBin  (Join-Path $staging 'bin')
 
 Write-Host 'Staging sbin\ ...'
 Copy-Item -Recurse -Force $srcSbin (Join-Path $staging 'sbin')
+
+$providerDir = Join-Path $staging 'lib\ossl-modules'
+New-Item -ItemType Directory -Path $providerDir -Force | Out-Null
+Copy-Item -LiteralPath $provider -Destination $providerDir
 
 Write-Host 'Staging etc\ ...'
 Copy-Item -Recurse -Force $srcEtc  (Join-Path $staging 'etc')
