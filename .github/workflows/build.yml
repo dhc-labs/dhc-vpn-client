@@ -44,6 +44,13 @@ jobs:
             gperf
             gettext-devel
             unzip
+            curl
+
+      - name: Pin OpenSSL 3.6.5
+        run: |
+          pacman -U --noconfirm https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-openssl-3.6.5-1-any.pkg.tar.zst
+          pacman -Q mingw-w64-x86_64-openssl
+          openssl version
 
       - name: Cache third_party (strongSwan source + Wintun + WinDivert)
         id: cache-deps
@@ -54,13 +61,41 @@ jobs:
 
       - name: Fetch external dependencies
         if: steps.cache-deps.outputs.cache-hit != 'true'
-        run: ./scripts/fetch-deps.sh
+        run: |
+          type -a curl
+          /mingw64/bin/curl.exe --version || true
+          /usr/bin/curl.exe --version
+          export PATH="/usr/bin:$PATH"
+          hash -r
+          bash -x ./scripts/fetch-deps.sh
 
       - name: Build charon-svc
         run: ./scripts/build-charon.sh
 
+      - name: Restore OpenSSL and prepare GUI build
+        run: |
+          pacman -S --noconfirm mingw-w64-x86_64-openssl mingw-w64-x86_64-make
+          openssl version
+          cmake --version
+
+      - name: Verify MinGW build tools
+        run: |
+          echo "$PATH"
+          pacman -Q mingw-w64-x86_64-make || true
+          ls -l /mingw64/bin/mingw32-make.exe
+          ls -l /mingw64/bin/gcc.exe
+          ls -l /mingw64/bin/g++.exe
+          /mingw64/bin/mingw32-make.exe --version
+          /mingw64/bin/gcc.exe --version
+          /mingw64/bin/g++.exe --version
+          cmake --version
+
       - name: CMake configure (GUI + spike tools)
-        run: cmake -S . -B build -G "MinGW Makefiles"
+        run: |
+          cmake -S . -B build -G "MinGW Makefiles" \
+            -DCMAKE_MAKE_PROGRAM="$(cygpath -m /mingw64/bin/mingw32-make.exe)" \
+            -DCMAKE_C_COMPILER="$(cygpath -m /mingw64/bin/gcc.exe)" \
+            -DCMAKE_CXX_COMPILER="$(cygpath -m /mingw64/bin/g++.exe)"
 
       - name: CMake build
         run: cmake --build build --parallel
