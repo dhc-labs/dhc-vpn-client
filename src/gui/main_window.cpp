@@ -399,7 +399,13 @@ void MainWindow::onSwanctlFinished(const QString &op,
         m_output->appendPlainText(QStringLiteral("[stderr] ") + err.trimmed());
     }
 
-    if (crashed || exitCode != 0) {
+    // Windows swanctl can report a failed VICI connection with exit code 0.
+    const bool daemonDown =
+        err.contains("connecting to 'default' URI failed") ||
+        (err.contains("connecting to '") &&
+         (err.contains("' failed: Connection refused") ||
+          err.contains("' URI failed: Connection refused")));
+    if (crashed || exitCode != 0 || daemonDown) {
         // load-all failure leaves the temp secrets file dangling on disk.
         // Wipe it now -- security beats keeping the password around for
         // a manual retry. The user will be re-prompted on next Connect.
@@ -407,13 +413,6 @@ void MainWindow::onSwanctlFinished(const QString &op,
             clearEapSecretsTemp();
             m_pendingEapConn.clear();
         }
-        // swanctl prints "connecting to 'tcp://127.0.0.1:4502' failed:
-        // Connection refused" when charon-svc isn't listening. Catch it
-        // and tell the user explicitly -- the default exit-code message
-        // is opaque.
-        const bool daemonDown =
-            err.contains("Connection refused") ||
-            err.contains("connecting to 'default' URI failed");
         if (daemonDown) {
             // First daemon-down hit in this session: try to start the service
             // before nagging the user. install.ps1 grants AU SERVICE_START so
