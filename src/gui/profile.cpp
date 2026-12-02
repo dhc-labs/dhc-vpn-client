@@ -211,12 +211,24 @@ QStringList Profile::listProfiles(const QString &swanctlDir)
     return out;
 }
 
-bool Profile::remove(const QString &swanctlDir, const QString &name)
+Profile::RemovalResult Profile::remove(const QString &swanctlDir, const QString &name)
 {
-    bool any = false;
-    QFile cf(confPath(swanctlDir, name));
-    if (cf.exists()) any |= cf.remove();
-    QFile sf(secretBlobPath(swanctlDir, name));
-    if (sf.exists()) any |= sf.remove();
-    return any;
+    RemovalResult result;
+    QFile profile(confPath(swanctlDir, name));
+    if (profile.exists()) {
+        result.profileRemoved = profile.remove();
+        if (!result.profileRemoved) {
+            result.error = profile.errorString();
+            return result;
+        }
+    }
+
+    QFile secret(secretBlobPath(swanctlDir, name));
+    if (secret.exists()) {
+        result.secretRemoved = secret.remove();
+        if (!result.secretRemoved) {
+            result.error = secret.errorString();
+        }
+    }
+    return result;
 }
