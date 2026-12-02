@@ -62,6 +62,15 @@
           <Directory Id="DataX509"     Name="x509"/>
           <Directory Id="DataX509Ca"   Name="x509ca"/>
           <Directory Id="DataPrivate"  Name="private"/>
+          <Directory Id="DataX509Ocsp" Name="x509ocsp"/>
+          <Directory Id="DataX509Aa" Name="x509aa"/>
+          <Directory Id="DataX509Ac" Name="x509ac"/>
+          <Directory Id="DataX509Crl" Name="x509crl"/>
+          <Directory Id="DataPubkey" Name="pubkey"/>
+          <Directory Id="DataRsa" Name="rsa"/>
+          <Directory Id="DataEcdsa" Name="ecdsa"/>
+          <Directory Id="DataPkcs8" Name="pkcs8"/>
+          <Directory Id="DataPkcs12" Name="pkcs12"/>
           <Directory Id="DataConfD"    Name="conf.d"/>
           <Directory Id="DataSecretsD" Name="secrets.d"/>
         </Directory>
@@ -166,6 +175,51 @@
       <Component Id="DataPrivateFolder" Directory="DataPrivate">
         <CreateFolder/>
         <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="private"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataX509OcspFolder" Directory="DataX509Ocsp">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="x509ocsp"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataX509AaFolder" Directory="DataX509Aa">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="x509aa"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataX509AcFolder" Directory="DataX509Ac">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="x509ac"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataX509CrlFolder" Directory="DataX509Crl">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="x509crl"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataPubkeyFolder" Directory="DataPubkey">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="pubkey"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataRsaFolder" Directory="DataRsa">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="rsa"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataEcdsaFolder" Directory="DataEcdsa">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="ecdsa"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataPkcs8Folder" Directory="DataPkcs8">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="pkcs8"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+      <Component Id="DataPkcs12Folder" Directory="DataPkcs12">
+        <CreateFolder/>
+        <RegistryValue Root="HKLM" Key="Software\dhc-vpn\Folders" Name="pkcs12"
                        Type="integer" Value="1" KeyPath="yes"/>
       </Component>
       <Component Id="DataConfDFolder" Directory="DataConfD">

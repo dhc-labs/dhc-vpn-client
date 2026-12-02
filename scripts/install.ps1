@@ -3,7 +3,7 @@
 # What this does:
 #   1. Copy program files to %ProgramFiles%\dhc-vpn\
 #   2. Lay out %ProgramData%\dhc-vpn\swanctl\ with default subdirs
-#      (x509, x509ca, private, conf.d, secrets.d) + a starter swanctl.conf
+#      (standard credential directories, conf.d, secrets.d) + a starter swanctl.conf
 #      that includes conf.d/*.conf
 #   3. Register charon-svc as a Windows Service (manual start, LocalSystem)
 #   4. Open UDP/500 + UDP/4500 in the firewall (inbound)
@@ -96,7 +96,8 @@ foreach ($sub in 'bin','sbin','etc','gui') {
 Write-Host "Preparing data directory..."
 New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
 $swanctlDir = Join-Path $DataDir 'swanctl'
-foreach ($sub in 'x509','x509ca','private','conf.d','secrets.d') {
+foreach ($sub in 'x509','x509ca','x509ocsp','x509aa','x509ac','x509crl','pubkey',
+                 'private','rsa','ecdsa','pkcs8','pkcs12','conf.d','secrets.d') {
     New-Item -ItemType Directory -Force -Path (Join-Path $swanctlDir $sub) | Out-Null
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $DataDir 'logs') | Out-Null
