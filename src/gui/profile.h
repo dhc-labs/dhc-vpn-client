@@ -67,6 +67,12 @@ struct Profile
     // List all <name>.conf stems in <swanctlDir>/conf.d/.
     static QStringList listProfiles(const QString &swanctlDir);
 
-    // Remove conf.d/<name>.conf and secrets.d/<name>.dat (if present).
-    static bool remove(const QString &swanctlDir, const QString &name);
+    struct RemovalResult {
+        bool profileRemoved = false;
+        bool secretRemoved = false;
+        QString error;
+    };
+
+    // Remove the profile first, keeping its saved password if removal fails.
+    static RemovalResult remove(const QString &swanctlDir, const QString &name);
 };

@@ -818,12 +818,24 @@ void MainWindow::onDeleteProfileClicked()
         QMessageBox::Yes | QMessageBox::No);
     if (resp != QMessageBox::Yes) return;
 
-    if (!Profile::remove(swanctlDir(), name)) {
+    const auto result = Profile::remove(swanctlDir(), name);
+    if (!result.error.isEmpty()) {
+        QMessageBox::warning(this, tr("Delete failed"),
+            result.profileRemoved
+                ? tr("The profile was deleted, but its saved password could not be removed: %1").arg(result.error)
+                : tr("Could not remove the profile or its saved password: %1").arg(result.error));
+    } else if (result.profileRemoved) {
+        m_output->appendPlainText(tr("\n=== profile deleted: %1 ===").arg(name));
+    } else if (result.secretRemoved) {
+        QMessageBox::information(this, tr("Saved password removed"),
+            tr("The saved password was removed. No profile file was found for \"%1\".").arg(name));
+    } else {
         QMessageBox::information(this, tr("Nothing to delete"),
             tr("No profile file found for \"%1\".").arg(name));
-        return;
     }
-    m_output->appendPlainText(tr("\n=== profile deleted: %1 ===").arg(name));
-    m_output->appendPlainText(tr("\n=== load-all (after delete) ==="));
-    m_runner->loadAll();
+
+    if (result.profileRemoved) {
+        m_output->appendPlainText(tr("\n=== load-all (after delete) ==="));
+        m_runner->loadAll();
+    }
 }
